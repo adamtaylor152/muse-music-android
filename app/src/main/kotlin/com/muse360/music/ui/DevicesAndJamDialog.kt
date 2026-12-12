@@ -66,7 +66,8 @@ fun DevicesAndJamDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done", color = MuseColors.Brand) } },
+        containerColor = MuseColors.Surface,
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Done", color = MuseColors.BrandCyan) } },
         title = {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Connect & Multi-Room")
@@ -101,7 +102,7 @@ fun DevicesAndJamDialog(
                                             announceText = ""
                                             announceTarget = null
                                         },
-                                        colors = ButtonDefaults.buttonColors(containerColor = MuseColors.Brand, contentColor = Color.Black),
+                                        colors = ButtonDefaults.buttonColors(containerColor = MuseColors.BrandIndigo, contentColor = Color.White),
                                     ) { Text("Send", fontWeight = FontWeight.Bold) }
                                     OutlinedButton(onClick = { announceTarget = null }) { Text("Cancel") }
                                 }
@@ -119,7 +120,7 @@ fun DevicesAndJamDialog(
                             Text("No multi-room speakers found yet.", color = MuseColors.SecondaryText, fontSize = 13.sp)
                             Button(
                                 onClick = { appState.discoverPlayers() },
-                                colors = ButtonDefaults.buttonColors(containerColor = MuseColors.Brand, contentColor = Color.Black),
+                                colors = ButtonDefaults.buttonColors(containerColor = MuseColors.BrandIndigo, contentColor = Color.White),
                             ) { Text("Scan LAN Speakers", fontWeight = FontWeight.Bold) }
                         }
                     } else {
@@ -144,7 +145,7 @@ fun DevicesAndJamDialog(
                                             if (!isSelf && audio.currentItem != null) {
                                                 Button(
                                                     onClick = { appState.transferPlayback(p) },
-                                                    colors = ButtonDefaults.buttonColors(containerColor = MuseColors.Brand, contentColor = Color.Black),
+                                                    colors = ButtonDefaults.buttonColors(containerColor = MuseColors.BrandIndigo, contentColor = Color.White),
                                                 ) { Text("Cast", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                                             }
                                         }
@@ -189,7 +190,7 @@ fun DevicesAndJamDialog(
                         } else {
                             Button(
                                 onClick = { appState.startJam() },
-                                colors = ButtonDefaults.buttonColors(containerColor = MuseColors.Brand, contentColor = Color.Black),
+                                colors = ButtonDefaults.buttonColors(containerColor = MuseColors.BrandIndigo, contentColor = Color.White),
                                 modifier = Modifier.fillMaxWidth(),
                             ) { Text("Start Collaborative Muse Jam", fontWeight = FontWeight.Bold) }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

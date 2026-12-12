@@ -65,9 +65,10 @@ import com.muse360.music.network.MuseApiClient
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val BrandGreen = Color(0xFF1DB954)
-private val CardDark = Color(0xFF161A20)
-private val SecondaryText = Color(0xFF9CA3AF)
+private val BrandAccent = Color(0xFF7D7AFF)
+private val BrandCyan = Color(0xFF64D2FF)
+private val CardDark = Color(0xFF0C0C14)
+private val SecondaryText = Color(0xFF9C9CA8)
 
 class WearMainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,7 +79,7 @@ class WearMainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(
                 colorScheme = darkColorScheme(
-                    primary = BrandGreen,
+                    primary = BrandAccent,
                     background = Color.Black,
                     surface = CardDark,
                 ),
@@ -107,7 +108,7 @@ private fun WearRootScreen(
         if (!initialized) {
             Text(
                 "Muse",
-                color = BrandGreen,
+                color = BrandAccent,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.align(Alignment.Center),
             )
@@ -163,7 +164,7 @@ private fun WearLoginScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         item {
-            Text("Muse Watch", color = BrandGreen, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Text("Muse Watch", color = BrandAccent, fontWeight = FontWeight.Bold, fontSize = 15.sp)
             Text("Direct LAN / WAN Remote", color = SecondaryText, fontSize = 11.sp)
         }
         item {
@@ -210,7 +211,7 @@ private fun WearLoginScreen(
                     }
                 },
                 enabled = !busy && url.isNotBlank() && user.isNotBlank() && pass.isNotBlank(),
-                colors = ButtonDefaults.buttonColors(containerColor = BrandGreen, contentColor = Color.Black),
+                colors = ButtonDefaults.buttonColors(containerColor = BrandAccent, contentColor = Color.White),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(if (busy) "Connecting…" else "Connect", fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -260,7 +261,7 @@ private fun WearRemoteScreen(
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(serverName, color = BrandGreen, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(serverName, color = BrandAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 IconButton(onClick = { refreshPlayers() }, modifier = Modifier.size(26.dp)) {
                     Icon(Icons.Rounded.Refresh, contentDescription = "Refresh", tint = Color.White, modifier = Modifier.size(16.dp))
                 }
@@ -280,7 +281,7 @@ private fun WearRemoteScreen(
                 ) {
                     Text(
                         "${active.name} · ${active.protocolBadge}",
-                        color = BrandGreen,
+                        color = BrandAccent,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
@@ -321,12 +322,12 @@ private fun WearRemoteScreen(
                                     refreshPlayers()
                                 }
                             },
-                            modifier = Modifier.size(44.dp).clip(CircleShape).background(BrandGreen),
+                            modifier = Modifier.size(44.dp).clip(CircleShape).background(BrandAccent),
                         ) {
                             Icon(
                                 if (active.state == "playing") Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                 contentDescription = "Play/Pause",
-                                tint = Color.Black,
+                                tint = Color.White,
                             )
                         }
                         IconButton(
@@ -382,7 +383,7 @@ private fun WearRemoteScreen(
                             },
                             modifier = Modifier.size(32.dp),
                         ) {
-                            Icon(Icons.Rounded.Campaign, contentDescription = "Chime", tint = BrandGreen, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.Campaign, contentDescription = "Chime", tint = BrandAccent, modifier = Modifier.size(18.dp))
                         }
                     }
                 }
@@ -409,7 +410,7 @@ private fun WearRemoteScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (isSelected) BrandGreen.copy(alpha = 0.22f) else CardDark)
+                        .background(if (isSelected) BrandAccent.copy(alpha = 0.22f) else CardDark)
                         .clickable { selectedPlayerId = sp.id }
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -432,7 +433,7 @@ private fun WearRemoteScreen(
                         Icon(
                             if (sp.state == "playing") Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                             contentDescription = "Toggle",
-                            tint = BrandGreen,
+                            tint = BrandAccent,
                             modifier = Modifier.size(16.dp),
                         )
                     }
@@ -442,7 +443,7 @@ private fun WearRemoteScreen(
 
         statusText?.let { msg ->
             item {
-                Text(msg, color = BrandGreen, fontSize = 10.sp, textAlign = TextAlign.Center)
+                Text(msg, color = BrandAccent, fontSize = 10.sp, textAlign = TextAlign.Center)
             }
         }
 
