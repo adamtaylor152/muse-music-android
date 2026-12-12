@@ -3,7 +3,7 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#11151B"
+    android:background="#0C0C14"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:padding="12dp">
@@ -19,7 +19,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="MUSE MUSIC"
-            android:textColor="#1DB954"
+            android:textColor="#64D2FF"
             android:textSize="10sp"
             android:textStyle="bold" />
 
@@ -30,7 +30,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="Ready to play"
-            android:textColor="#FFFFFF"
+            android:textColor="#F5F5F7"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -41,7 +41,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="Tap to open Muse Music"
-            android:textColor="#9AA5B1"
+            android:textColor="#9C9CA8"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -51,7 +51,7 @@
         android:layout_height="40dp"
         android:background="@android:color/transparent"
         android:text="⏮"
-        android:textColor="#FFFFFF"
+        android:textColor="#F5F5F7"
         android:textSize="16sp" />
 
     <Button
@@ -60,7 +60,7 @@
         android:layout_height="44dp"
         android:background="@android:color/transparent"
         android:text="▶"
-        android:textColor="#1DB954"
+        android:textColor="#7D7AFF"
         android:textSize="20sp" />
 
     <Button
@@ -69,6 +69,6 @@
         android:layout_height="40dp"
         android:background="@android:color/transparent"
         android:text="⏭"
-        android:textColor="#FFFFFF"
+        android:textColor="#F5F5F7"
         android:textSize="16sp" />
 </LinearLayout>
