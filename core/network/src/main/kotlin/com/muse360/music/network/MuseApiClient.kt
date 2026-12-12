@@ -366,6 +366,52 @@ class MuseApiClient(
         request("/api/music/jam/$enc", "DELETE")
     }
 
+    // MARK: - Protocol v1.1: Daily Mixes, Smart Home Room Presets & R2 Edge 2.0 Artwork
+
+    suspend fun fetchDailyMixes(): List<com.muse360.music.model.DailyMixDto> =
+        MuseJson.decodeFromString<com.muse360.music.model.DailyMixesResponse>(
+            request("/api/music/daily-mixes", "GET"),
+        ).mixes
+
+    suspend fun saveDailyMix(mixId: String): com.muse360.music.model.DailyMixSaveResponse {
+        val enc = URLEncoder.encode(mixId, "UTF-8")
+        return MuseJson.decodeFromString(request("/api/music/daily-mixes/$enc/save", "POST"))
+    }
+
+    suspend fun fetchRoomPresets(): List<com.muse360.music.model.SmartHomePresetDto> =
+        MuseJson.decodeFromString<com.muse360.music.model.SmartHomePresetsResponse>(
+            request("/api/smart-home/presets", "GET"),
+        ).presets
+
+    suspend fun runRoomPreset(id: String): com.muse360.music.model.SmartHomePresetRunResponse {
+        val enc = URLEncoder.encode(id, "UTF-8")
+        return MuseJson.decodeFromString(request("/api/smart-home/presets/$enc/run", "POST"))
+    }
+
+    companion object {
+        private val EDGE_HOSTS = setOf(
+            "image.tmdb.org",
+            "coverartarchive.org",
+            "assets.fanart.tv",
+            "upload.wikimedia.org",
+        )
+
+        /** Resolves direct Cloudflare R2 Edge 2.0 artwork URLs when enabled on the server. */
+        fun resolveEdgeArtworkUrl(
+            rawUrl: String,
+            width: Int = 500,
+            imageCdn: com.muse360.music.model.MobileImageCdnConfig?,
+        ): String {
+            if (imageCdn == null || !imageCdn.enabled) return rawUrl
+            val base = imageCdn.aggregatorUrl?.trimEnd('/') ?: return rawUrl
+            if (base.isEmpty()) return rawUrl
+            val host = runCatching { java.net.URI(rawUrl).host?.lowercase() }.getOrNull() ?: return rawUrl
+            if (!rawUrl.startsWith("https://") || host !in EDGE_HOSTS) return rawUrl
+            val enc = URLEncoder.encode(rawUrl, "UTF-8")
+            return "$base/v1/img?u=$enc&w=$width"
+        }
+    }
+
     // MARK: - Authenticated HTTP with Silent Rotating Refresh
 
     suspend fun request(path: String, method: String = "GET", jsonBody: String? = null): String {

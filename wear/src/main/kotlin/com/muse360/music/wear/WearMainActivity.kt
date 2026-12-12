@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.sp
 import com.muse360.music.model.ConnectCommandPayload
 import com.muse360.music.model.MergedPlayerDto
 import com.muse360.music.model.MobilePlatform
+import com.muse360.music.model.SmartHomePresetDto
 import com.muse360.music.model.StoredServerSession
 import com.muse360.music.network.MuseApiClient
 import kotlinx.coroutines.delay
@@ -228,6 +229,7 @@ private fun WearRemoteScreen(
 ) {
     val scope = rememberCoroutineScope()
     var players by remember { mutableStateOf<List<MergedPlayerDto>>(emptyList()) }
+    var presets by remember { mutableStateOf<List<SmartHomePresetDto>>(emptyList()) }
     var selectedPlayerId by remember { mutableStateOf<String?>(null) }
     var statusText by remember { mutableStateOf<String?>(null) }
 
@@ -241,6 +243,8 @@ private fun WearRemoteScreen(
                     }
                 }
                 .onFailure { statusText = "Offline" }
+            runCatching { apiClient.fetchRoomPresets() }
+                .onSuccess { presets = it }
         }
     }
 
@@ -396,6 +400,35 @@ private fun WearRemoteScreen(
                     fontSize = 12.sp,
                     textAlign = TextAlign.Center,
                 )
+            }
+        }
+
+        if (presets.isNotEmpty()) {
+            item {
+                Spacer(Modifier.height(4.dp))
+                Text("Room Presets", color = BrandCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+            items(presets.take(6), key = { it.id }) { preset ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(CardDark)
+                        .clickable {
+                            scope.launch {
+                                runCatching { apiClient.runRoomPreset(preset.id) }
+                                    .onSuccess { statusText = "Running ${preset.name}" }
+                                    .onFailure { statusText = "Preset failed" }
+                                refreshPlayers()
+                            }
+                        }
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(preset.name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    preset.volume?.let { v -> Text("$v%", color = BrandCyan, fontSize = 10.sp) }
+                }
             }
         }
 

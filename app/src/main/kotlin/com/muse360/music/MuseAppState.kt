@@ -14,6 +14,7 @@ import com.muse360.music.model.BatchOfflineManifestItemRequest
 import com.muse360.music.model.ConnectCommandPayload
 import com.muse360.music.model.ConnectTrackDto
 import com.muse360.music.model.ConnectionRoute
+import com.muse360.music.model.DailyMixDto
 import com.muse360.music.model.JamSessionDto
 import com.muse360.music.model.LibraryStatsSnapshot
 import com.muse360.music.model.LyricsApiResponse
@@ -27,6 +28,7 @@ import com.muse360.music.model.OfflineScrobbleEntry
 import com.muse360.music.model.PairingUriParser
 import com.muse360.music.model.PlayableItem
 import com.muse360.music.model.RadioDirectoryStationDto
+import com.muse360.music.model.SmartHomePresetDto
 import com.muse360.music.model.StoredServerSession
 import com.muse360.music.model.SyncAlbumDto
 import com.muse360.music.model.SyncArtistDto
@@ -75,6 +77,8 @@ data class MuseUiState(
     val players: List<MergedPlayerDto> = emptyList(),
     val jams: List<JamSessionDto> = emptyList(),
     val activeJam: JamSessionDto? = null,
+    val dailyMixes: List<DailyMixDto> = emptyList(),
+    val roomPresets: List<SmartHomePresetDto> = emptyList(),
     val toastMessage: String? = null,
 ) {
     val isSignedIn: Boolean get() = session != null
@@ -235,6 +239,45 @@ class MuseAppState(private val app: Application) {
                     cur.copy(jams = jamList, activeJam = active)
                 }
             }
+            runCatching { apiClient.fetchDailyMixes() }.getOrNull()?.let { mixes ->
+                _uiState.update { it.copy(dailyMixes = mixes) }
+            }
+            runCatching { apiClient.fetchRoomPresets() }.getOrNull()?.let { presets ->
+                _uiState.update { it.copy(roomPresets = presets) }
+            }
+        }
+    }
+
+    fun playDailyMix(mix: DailyMixDto) {
+        val byFileId = _uiState.value.tracks.associateBy { it.fileId }
+        val matched = mix.tracks.mapNotNull { byFileId[it.fileId] }
+        if (matched.isNotEmpty()) {
+            player.playTracks(matched, 0)
+            showToast("Playing ${mix.title}")
+        } else {
+            showToast("Sync library to play ${mix.title}")
+        }
+    }
+
+    fun saveDailyMix(mix: DailyMixDto) {
+        scope.launch {
+            runCatching { apiClient.saveDailyMix(mix.id) }
+                .onSuccess { res ->
+                    showToast("Saved playlist “${res.title}” (${res.trackCount} tracks)")
+                    syncNow()
+                }
+                .onFailure { showToast(it.message ?: "Couldn't save mix") }
+        }
+    }
+
+    fun runRoomPreset(preset: SmartHomePresetDto) {
+        scope.launch {
+            runCatching { apiClient.runRoomPreset(preset.id) }
+                .onSuccess { res ->
+                    val vol = res.appliedVolume?.let { " at $it%" } ?: ""
+                    showToast("Running “${res.preset.ifBlank { preset.name }}”$vol")
+                }
+                .onFailure { showToast(it.message ?: "Room preset failed") }
         }
     }
 

@@ -428,6 +428,50 @@ private fun HomeTabScreen(
             }
         }
 
+        if (ui.roomPresets.isNotEmpty()) {
+            item {
+                Text("Room Presets", color = MuseColors.PrimaryText, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(10.dp))
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(ui.roomPresets, key = { it.id }) { preset ->
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(MuseColors.SurfaceElevated)
+                                .clickable { appState.runRoomPreset(preset) }
+                                .padding(horizontal = 14.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text(preset.name, color = MuseColors.PrimaryText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            preset.volume?.let { vol ->
+                                Text("$vol%", color = MuseColors.BrandCyan, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (ui.dailyMixes.isNotEmpty()) {
+            item {
+                Text("Daily Mixes", color = MuseColors.PrimaryText, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(10.dp))
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(ui.dailyMixes, key = { it.id }) { mix ->
+                        Column(
+                            modifier = Modifier.width(146.dp).clickable { appState.playDailyMix(mix) },
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            ArtworkBox(url = mix.covers.firstOrNull(), seed = mix.id, size = 146.dp, cornerRadius = 14.dp)
+                            Text(mix.title, color = MuseColors.PrimaryText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(mix.subtitle, color = MuseColors.SecondaryText, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            }
+        }
+
         if (ui.albums.isNotEmpty()) {
             item {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
