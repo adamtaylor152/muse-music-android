@@ -37,6 +37,7 @@ jobs:
         id: signing
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PLAY_SA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
           if [ -n "${KEYSTORE_B64:-}" ]; then
             echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/muse-release.jks"
@@ -44,6 +45,11 @@ jobs:
             echo "signed=true" >> "$GITHUB_OUTPUT"
           else
             echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -n "${PLAY_SA:-}" ]; then
+            echo "has_play=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_play=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Build Android & Wear OS Release APKs and AABs
@@ -109,7 +115,7 @@ jobs:
           fi
 
       - name: Upload Phone/Auto AAB to Google Play Internal Track (optional)
-        if: ${{ steps.signing.outputs.signed == 'true' && secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+        if: ${{ steps.signing.outputs.signed == 'true' && steps.signing.outputs.has_play == 'true' }}
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
