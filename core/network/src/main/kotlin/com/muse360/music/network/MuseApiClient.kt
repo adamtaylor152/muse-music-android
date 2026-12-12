@@ -100,6 +100,23 @@ class MuseApiClient(
         }
     }
 
+    /**
+     * Refreshes server discovery metadata on the active route and persists any newly configured
+     * `publicUrl` or `serverName` automatically so paired phones gain WAN access without re-pairing.
+     */
+    suspend fun refreshServerEndpoints(): StoredServerSession? {
+        val existing = credentialStore.load() ?: return null
+        val base = currentBaseUrl() ?: return existing
+        val info = runCatching { discover(base) }.getOrNull() ?: return existing
+        if (info.serverId != existing.serverId) return existing
+        val nextPublic = info.publicUrl?.trim()?.trimEnd('/')?.takeIf { it.isNotEmpty() }
+        val nextName = info.serverName.ifBlank { existing.serverName }
+        if (nextPublic == existing.publicUrl && nextName == existing.serverName) return existing
+        val updated = existing.copy(serverName = nextName, publicUrl = nextPublic)
+        credentialStore.save(updated)
+        return updated
+    }
+
     suspend fun redeemPairing(
         payload: MobilePairingPayload,
         clientDeviceId: String,

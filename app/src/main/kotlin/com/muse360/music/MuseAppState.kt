@@ -70,6 +70,7 @@ data class MuseUiState(
     val downloadProfile: MobileStreamProfile = MobileStreamProfile.HIGH,
     val downloadFormat: MobileAudioFormat = MobileAudioFormat.OPUS,
     val downloadWifiOnly: Boolean = true,
+    val autoCacheCommute: Boolean = false,
     val maxOfflineGb: Int = 4,
     val players: List<MergedPlayerDto> = emptyList(),
     val jams: List<JamSessionDto> = emptyList(),
@@ -98,7 +99,12 @@ class MuseAppState(private val app: Application) {
     val lanDiscovery = LanServerDiscovery(app)
     private val eventStream = MuseEventStream(apiClient)
 
-    private val _uiState = MutableStateFlow(MuseUiState())
+    private val _uiState = MutableStateFlow(
+        MuseUiState(
+            autoCacheCommute = app.getSharedPreferences("muse_prefs", android.content.Context.MODE_PRIVATE)
+                .getBoolean("auto_cache_commute", false),
+        ),
+    )
     val uiState: StateFlow<MuseUiState> = _uiState.asStateFlow()
 
     private var store: SQLiteLibraryStore? = null
@@ -440,13 +446,36 @@ class MuseAppState(private val app: Application) {
         _uiState.update { it.copy(activeRoute = route) }
         player.setActiveRoute(route)
         val ok = runCatching {
+            apiClient.refreshServerEndpoints()?.let { refreshed ->
+                _uiState.update { it.copy(session = refreshed) }
+            }
             engine.syncNow()
             reloadLocalCache()
+            runCommuteAutoCacheIfNeeded(route)
         }.onFailure { err ->
             _uiState.update { it.copy(lastSyncError = err.message ?: "Sync failed") }
         }.isSuccess
         _uiState.update { it.copy(isSyncing = false) }
         return ok
+    }
+
+    fun setAutoCacheCommute(enabled: Boolean) {
+        app.getSharedPreferences("muse_prefs", android.content.Context.MODE_PRIVATE)
+            .edit().putBoolean("auto_cache_commute", enabled).apply()
+        _uiState.update { it.copy(autoCacheCommute = enabled) }
+        if (enabled) {
+            scope.launch { runCommuteAutoCacheIfNeeded(_uiState.value.activeRoute) }
+        }
+    }
+
+    private fun runCommuteAutoCacheIfNeeded(route: ConnectionRoute) {
+        val state = _uiState.value
+        if (!state.autoCacheCommute || route != ConnectionRoute.LAN || state.downloadProgress != null) return
+        if (state.likedFileIds.isEmpty()) return
+        val hasMissing = state.likedFileIds.any { it !in state.downloadedFileIds }
+        if (hasMissing) {
+            pinOffline(listOf(BatchOfflineManifestItemRequest(kind = "liked")))
+        }
     }
 
     suspend fun reloadLocalCache() {

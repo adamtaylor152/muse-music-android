@@ -567,6 +567,13 @@ private fun DownloadsAndAudioTabScreen(
                         color = Color.White,
                         fontSize = 13.sp,
                     )
+                    Text(
+                        "Remote URL: ${ui.session?.publicUrl ?: "LAN Only"}",
+                        color = MuseColors.SecondaryText,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                     Button(
                         onClick = onOpenDevices,
                         colors = ButtonDefaults.buttonColors(containerColor = MuseColors.Brand, contentColor = Color.Black),
@@ -601,6 +608,10 @@ private fun DownloadsAndAudioTabScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(if (likedPinned) "Remove Liked Songs Download" else "Download All Liked Songs", fontWeight = FontWeight.Bold)
+                    }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Auto-Cache Liked Songs (Commute)", color = Color.White, fontSize = 14.sp)
+                        Switch(checked = ui.autoCacheCommute, onCheckedChange = { appState.setAutoCacheCommute(it) })
                     }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("Wi-Fi Only Downloads", color = Color.White, fontSize = 14.sp)

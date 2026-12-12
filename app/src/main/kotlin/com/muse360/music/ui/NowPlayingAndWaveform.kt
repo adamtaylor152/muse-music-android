@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -516,12 +518,12 @@ private fun EqualizerDialog(appState: MuseAppState, onDismiss: () -> Unit) {
                     }
                 }
                 Text("EQ Presets", fontSize = 12.sp, color = MuseColors.Brand, fontWeight = FontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    EqPreset.entries.filter { it != EqPreset.CUSTOM }.take(4).forEach { preset ->
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(EqPreset.entries.filter { it != EqPreset.CUSTOM }) { preset ->
                         FilterChip(
                             selected = eq.preset == preset,
                             onClick = { appState.player.updateEqualizer(eq.withPreset(preset)) },
-                            label = { Text(preset.displayName, fontSize = 10.sp) },
+                            label = { Text(preset.displayName, fontSize = 11.sp, maxLines = 1) },
                         )
                     }
                 }
