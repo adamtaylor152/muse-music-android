@@ -12,9 +12,10 @@ class ProtocolContractTest {
 
     private fun fixtureFile(name: String): File {
         val candidates = listOf(
+            File("../../fixtures/$name"),
+            File("fixtures/$name"),
+            File("../fixtures/$name"),
             File("../../../../packages/music-protocol/fixtures/$name"),
-            File("../../../packages/music-protocol/fixtures/$name"),
-            File("../../packages/music-protocol/fixtures/$name"),
         )
         return candidates.firstOrNull { it.exists() }
             ?: error("Could not locate golden fixture $name from ${File(".").absolutePath}")

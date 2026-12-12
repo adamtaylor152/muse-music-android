@@ -1,4 +1,4 @@
-# Muse Music — Native Android, Tablet, Android Auto & Wear OS App (`apps/mobile-android`)
+# Muse Music — Native Android, Tablet, Android Auto & Wear OS App (`muse-android`)
 
 Pure-native Kotlin / Jetpack Compose / AndroidX Media3 audiophile client for Muse 360 (`com.muse360.music`, Wear OS `com.muse360.music.wear`, URL scheme `musemusic://`).
 
@@ -13,8 +13,6 @@ Pure-native Kotlin / Jetpack Compose / AndroidX Media3 audiophile client for Mus
 ## Local Commands
 
 ```bash
-cd apps/mobile-android
-
 # 1. Run Kotlin unit, SQLite/offline & golden JSON protocol contract tests
 ./gradlew :core:model:test :core:network:test :core:database:testDebugUnitTest
 
@@ -22,4 +20,4 @@ cd apps/mobile-android
 ./gradlew :app:assembleDebug :wear:assembleDebug
 ```
 
-See [docs/MOBILE_RELEASE.md](../../docs/MOBILE_RELEASE.md) for release signing, Google Play / Android Auto / Wear OS submission, and GitHub Releases APK distribution.
+See [docs/RELEASE.md](docs/RELEASE.md) for release signing, Google Play / Android Auto / Wear OS submission, and GitHub Releases APK distribution.
