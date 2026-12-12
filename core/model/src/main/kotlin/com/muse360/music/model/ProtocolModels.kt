@@ -54,6 +54,13 @@ data class AuthMethodsDto(
 )
 
 @Serializable
+data class MobileImageCdnConfig(
+    val enabled: Boolean = false,
+    val aggregatorUrl: String? = null,
+    val webpSupported: Boolean? = true,
+)
+
+@Serializable
 data class ServerDiscoveryInfo(
     val protocolVersion: Int = MUSIC_PROTOCOL_VERSION,
     val serverId: String,
@@ -63,6 +70,7 @@ data class ServerDiscoveryInfo(
     val publicUrl: String? = null,
     val authRequired: Boolean = true,
     val authMethods: AuthMethodsDto = AuthMethodsDto(),
+    val imageCdn: MobileImageCdnConfig? = null,
 )
 
 @Serializable
@@ -543,4 +551,69 @@ data class LibraryStatsSnapshot(
     val likedCount: Int = 0,
     val radioCount: Int = 0,
     val pendingScrobbles: Int = 0,
+)
+
+// MARK: - Protocol v1.1: Daily Mixes & Smart Home Room Presets
+
+@Serializable
+data class DailyMixTrackDto(
+    val key: String,
+    val fileId: String,
+    val workId: String,
+    val title: String,
+    val artist: String,
+    val album: String,
+    val coverUrl: String? = null,
+    val durationMs: Int? = null,
+    val year: Int? = null,
+)
+
+@Serializable
+data class DailyMixDto(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val reason: String = "",
+    val accent: String = "#38bdf8",
+    val covers: List<String> = emptyList(),
+    val tracks: List<DailyMixTrackDto> = emptyList(),
+)
+
+@Serializable
+data class DailyMixesResponse(
+    val mixes: List<DailyMixDto> = emptyList(),
+)
+
+@Serializable
+data class DailyMixSaveResponse(
+    val ok: Boolean = true,
+    val playlistId: String,
+    val title: String,
+    val trackCount: Int = 0,
+)
+
+@Serializable
+data class SmartHomePresetDto(
+    val id: String,
+    val name: String,
+    val playerIds: List<String> = emptyList(),
+    val volume: Int? = null,
+    val sourceKind: String = "resume",
+    val sourceId: String? = null,
+    val webhookToken: String = "",
+    val createdAt: String = "",
+)
+
+@Serializable
+data class SmartHomePresetsResponse(
+    val presets: List<SmartHomePresetDto> = emptyList(),
+)
+
+@Serializable
+data class SmartHomePresetRunResponse(
+    val ok: Boolean = true,
+    val preset: String = "",
+    val groupedPlayers: Int? = null,
+    val appliedVolume: Int? = null,
+    val sourceKind: String? = null,
 )

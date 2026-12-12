@@ -27,6 +27,18 @@ class ProtocolContractTest {
         assertEquals(MUSIC_PROTOCOL_VERSION, discovery.protocolVersion)
         assertEquals("Home Muse Server", discovery.serverName)
         assertTrue(discovery.authMethods.local)
+        assertEquals(true, discovery.imageCdn?.enabled)
+        assertEquals(true, discovery.imageCdn?.webpSupported)
+
+        val dailyMixes = MuseJson.decodeFromString<DailyMixesResponse>(fixtureFile("daily-mixes.json").readText())
+        assertTrue(dailyMixes.mixes.size >= 2)
+        assertEquals("heavy-rotation", dailyMixes.mixes[0].id)
+        assertEquals("Time", dailyMixes.mixes[0].tracks.firstOrNull()?.title)
+
+        val presets = MuseJson.decodeFromString<SmartHomePresetsResponse>(fixtureFile("smart-home-presets.json").readText())
+        assertEquals(1, presets.presets.size)
+        assertEquals("Morning Kitchen", presets.presets[0].name)
+        assertEquals(40, presets.presets[0].volume)
 
         val auth = MuseJson.decodeFromString<MobileAuthSessionResponse>(fixtureFile("mobile-auth-session.json").readText())
         assertEquals(MobilePlatform.IOS, auth.platform)
